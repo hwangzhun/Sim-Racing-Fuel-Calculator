@@ -1,16 +1,16 @@
 {
   "name": "sim-racing-fuel--calculator",
-  "version": "1.0.0",
-  "description": "一个轻量、纯前端的模拟赛车燃油计算器，帮助你在 ACC、iRacing、Assetto Corsa Evo、AMS2 等任意模拟赛车中快速估算：\r - 需要的总燃油量\r - 安全燃油建议（总圈数+2）\r - 需要的进站次数\r - 每箱燃油可跑的圈数（每段）\r - 最后一段的圈数与所需燃油",
+  "version": "2.0.0",
+  "description": "模拟赛车燃油与进站策略计算器，支持赛前规划、赛中重算、耐力赛车手轮换及 ACC BOP 查询。",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/hwangzhun/Sim-Racing-Fuel--Calculator.git"
+    "url": "git+https://github.com/hwangzhun/Sim-Racing-Fuel-Calculator.git"
   },
   "keywords": [],
   "author": "",
@@ -19,7 +19,7 @@
     "vite": "^6.2.5"
   },
   "bugs": {
-    "url": "https://github.com/hwangzhun/Sim-Racing-Fuel--Calculator/issues"
+    "url": "https://github.com/hwangzhun/Sim-Racing-Fuel-Calculator/issues"
   },
-  "homepage": "https://github.com/hwangzhun/Sim-Racing-Fuel--Calculator#readme"
+  "homepage": "https://github.com/hwangzhun/Sim-Racing-Fuel-Calculator#readme"
 }

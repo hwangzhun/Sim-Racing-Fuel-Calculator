@@ -17,55 +17,83 @@
     <meta name="twitter:description" content="快速计算燃油量与进站策略。">
     <meta name="twitter:image" content="icon-thumbnails-2.png">
     <link rel="stylesheet" href="styles.css">
-    <!-- umami analytics -->
-    <script>
-        if (location.protocol === 'http:' || location.protocol === 'https:') {
-            const analytics = document.createElement('script');
-            analytics.defer = true;
-            analytics.src = 'https://umami.hwangzhun.com/script.js';
-            analytics.dataset.websiteId = '6cc715d8-ea37-43f8-b561-26ead490739e';
-            document.head.appendChild(analytics);
-        }
-    </script>
 </head>
 <body>
-    <main class="container">
-        <div class="header-row">
-            <div class="logo-row">
-                <img src="icon-thumbnails-3.png" alt="Sim Racing Fuel Calculator" class="site-logo" width="48" height="48">
-            </div>
-            <div class="title-row">
-                <h1 id="title">模拟赛车燃油计算器</h1>
-                <div class="lang-control">
-                    <span class="visually-hidden" id="langLabel">语言</span>
-                    <select id="langSelect" class="visually-hidden" aria-labelledby="langLabel" tabindex="-1">
-                        <option value="zh">中文</option>
-                        <option value="en">English</option>
+    <header>
+        <div class="wrap top">
+            <img src="icon-thumbnails-3.png" alt="Sim Racing Fuel Calculator" class="logo">
+            <nav>
+                <button id="fuelTab" aria-controls="calculator" aria-pressed="true"></button>
+                <button id="bopTab" aria-controls="bop" aria-pressed="false">ACC BOP</button>
+            </nav>
+            <div class="preferences">
+                <div class="menuWrap">
+                    <select id="unitSelect" class="visually-hidden" tabindex="-1" aria-hidden="true">
+                        <option value="L">升</option><option value="US">美制加仑</option><option value="UK">英制加仑</option>
                     </select>
-                    <button id="langTrigger" class="lang-trigger" type="button" aria-haspopup="listbox" aria-expanded="false">&#20013;&#25991;</button>
-                    <div id="langMenu" class="lang-menu" role="listbox" aria-labelledby="langLabel" hidden>
-                        <button type="button" role="option" data-locale="zh" aria-selected="true">&#20013;&#25991;</button>
-                        <button type="button" role="option" data-locale="en" aria-selected="false">English</button>
-                    </div>
+                    <button class="menuTrigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="unitMenu">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h13M5 21V4q0-1 1-1h7q1 0 1 1v17M5 11h9m0 3h2q1 0 1 1v2a2 2 0 0 0 4 0V8l-4-4m2 2v3h2"/></svg>
+                        <span>L</span>
+                    </button>
+                    <div id="unitMenu" class="menuList" role="listbox" hidden></div>
+                </div>
+                <div class="menuWrap">
+                    <select id="langSelect" class="visually-hidden" tabindex="-1" aria-hidden="true">
+                        <option value="zh">中文</option><option value="en">English</option>
+                    </select>
+                    <button class="menuTrigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="langMenu">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19"/></svg>
+                        <span>中文</span>
+                    </button>
+                    <div id="langMenu" class="menuList" role="listbox" hidden></div>
                 </div>
             </div>
         </div>
-        <p id="introNote" class="note">快速计算任何模拟赛车游戏（包括 ACC、iRacing、Assetto Corsa Evo、AMS2 等）的正确燃油量。只需输入每圈燃油量、比赛距离和油箱容量，即可查看需要进站次数和起始燃油量。</p>
-
-        <section class="inputs">
-            <h2 id="inputsHeader">输入</h2>
+    </header>
+    <main class="wrap">
+      <div id="calculator">
+        <div class="heading">
+            <h1 id="title"></h1>
+            <div class="raceActions">
+                <span id="status" role="status"></span>
+                <button id="displayBtn" disabled></button>
+            </div>
+        </div>
+        <div class="workspace">
+          <aside>
+          <div class="modeBar">
+            <button id="before" aria-pressed="true"></button>
+            <button id="during" aria-pressed="false"></button>
+          </div>
+          <section class="inputs panel">
+            <div class="row"><h2 id="inputsHeader"></h2>
+                <button id="resetBtn"></button>
+            </div>
             <div class="field-group">
-                <span id="lblRaceMode" class="field-label">&#27604;&#36187;&#31867;&#22411;</span>
+                <span id="lblRaceMode" class="visually-hidden">&#27604;&#36187;&#31867;&#22411;</span>
                 <div class="race-tabs" role="tablist" aria-labelledby="lblRaceMode">
                     <button type="button" role="tab" data-race-mode="time" aria-selected="true">&#35745;&#26102;&#36187;</button>
                     <button type="button" role="tab" data-race-mode="laps" aria-selected="false">&#22280;&#25968;&#36187;</button>
                 </div>
                 <input id="raceMode" type="hidden" value="time">
             </div>
+            <div id="liveFields" hidden>
+                <div class="inline-fields">
+                    <label><span id="doneLabel"></span><input id="completed" type="number" min="0" max="1000000"></label>
+                    <label><span id="remainingLabel"></span><input id="currentFuel" type="number" step="0.01" min="0"></label>
+                    <label><span id="minutesLabel"></span><input id="leftMinutes" type="number" min="0"></label>
+                    <label><span id="secondsLabel"></span><input id="leftSeconds" type="number" min="0" max="59"></label>
+                    <label><span id="lapsLeftLabel"></span><input id="lapsLeft" type="number" min="1"></label>
+                    <label><span id="stopsLabel"></span><input id="priorStops" type="number" min="0"></label>
+                    <label><span id="servedLabel"></span><input id="served" type="number" min="0"></label>
+                    <label><span id="drivenLabel"></span><input id="driven" type="number" min="0" step="0.01"></label>
+                </div>
+                <p id="liveHint" class="note"></p>
+            </div>
             <div class="field-group" id="raceLapsGroup" hidden>
                 <label id="lblRaceLaps" for="raceLaps">&#27604;&#36187;&#22280;&#25968;</label>
                 <div class="field with-unit">
-                    <input id="raceLaps" type="number" min="1" step="1" inputmode="numeric" placeholder="30">
+                    <input id="raceLaps" type="number" min="1" step="1" inputmode="numeric">
                     <span id="sufRaceLaps" class="suffix">&#22280;</span>
                 </div>
             </div>
@@ -73,11 +101,11 @@
                 <label id="lblRaceTime">比赛时间</label>
                 <div class="inline-fields">
                     <div class="field">
-                        <input id="raceHours" type="number" min="0" step="1" placeholder="小时" value="0">
+                        <input id="raceHours" aria-labelledby="lblRaceTime sufHours" inputmode="numeric" type="number" min="0" step="1">
                         <span id="sufHours" class="suffix">小时</span>
                     </div>
                     <div class="field">
-                        <input id="raceMinutes" type="number" min="0" step="1" placeholder="分钟" value="0">
+                        <input id="raceMinutes" aria-labelledby="lblRaceTime sufMinutes" inputmode="numeric" type="number" min="0" step="1">
                         <span id="sufMinutes" class="suffix">分钟</span>
                     </div>
                 </div>
@@ -87,28 +115,28 @@
                 <label id="lblLapTime">平均单圈时间</label>
                 <div class="inline-fields">
                     <div class="field">
-                        <input id="lapMinutes" type="number" min="0" step="1" placeholder="分" value="0">
+                        <input id="lapMinutes" aria-labelledby="lblLapTime sufLapMin" inputmode="numeric" type="number" min="0" step="1">
                         <span id="sufLapMin" class="suffix">分</span>
                     </div>
                     <div class="field">
-                        <input id="lapSeconds" type="number" min="0" step="0.001" placeholder="秒" value="0">
+                        <input id="lapSeconds" aria-labelledby="lblLapTime sufLapSec" inputmode="decimal" type="number" min="0" step="0.001">
                         <span id="sufLapSec" class="suffix">秒</span>
                     </div>
                 </div>
             </div>
 
-            <div class="field-group">
+            <div class="field-group half">
                 <label id="lblFuelPerLap" for="fuelPerLap">每圈油耗</label>
                 <div class="field with-unit">
-                    <input id="fuelPerLap" type="number" min="0" step="0.01" placeholder="例如 2.75">
+                    <input id="fuelPerLap" inputmode="decimal" type="number" min="0.01" step="0.01">
                     <span id="sufFuelPerLap" class="suffix">升/圈</span>
                 </div>
             </div>
 
-            <div class="field-group">
+            <div class="field-group half">
                 <label id="lblTankCapacity" for="tankCapacity">油箱油量</label>
                 <div class="field with-unit">
-                    <input id="tankCapacity" type="number" min="0" step="0.01" placeholder="例如 100">
+                    <input id="tankCapacity" inputmode="decimal" type="number" min="0.01" step="0.01">
                     <span id="sufTankCapacity" class="suffix">升</span>
                 </div>
             </div>
@@ -116,56 +144,115 @@
             <div class="field-group">
                 <label id="lblBufferLaps" for="bufferLaps">&#23433;&#20840;&#20313;&#37327;</label>
                 <div class="field with-unit">
-                    <input id="bufferLaps" type="number" min="0" max="10" step="1" inputmode="numeric" value="2">
+                    <input id="bufferLaps" type="number" min="0" max="10" step="1" inputmode="numeric">
                     <span id="sufBufferLaps" class="suffix">&#22280;</span>
                 </div>
             </div>
-            <div class="actions">
-                <button id="calculateBtn" type="button">计算</button>
-                <button id="resetBtn" type="button">清空</button>
+            <p id="formulaNote" class="note"></p>
+          </section>
+          <section class="advanced panel">
+            <label class="switch"><span id="rulesLabel"></span><input id="rulesOn" type="checkbox"></label>
+            <div id="pitFields" hidden>
+                <div class="inline-fields">
+                    <label><span id="requiredLabel"></span><input type="number" id="required" min="0" max="1000"></label>
+                    <label><span id="refillLabel"></span><input type="number" id="refill" min="0" step="0.01"></label>
+                    <label><span id="openLabel"></span><input type="number" id="open" min="1"></label>
+                    <label><span id="closeLabel"></span><input type="number" id="close" min="1"></label>
+                </div>
+                <p class="note" id="pitHint"></p>
             </div>
+            <label class="switch"><span id="enduranceLabel"></span><input id="endurance" type="checkbox"></label>
+            <div id="crewFields" hidden>
+                <label><span id="crewLabel"></span><input id="crew" maxlength="180"></label>
+                <label><span id="durationLabel"></span><input id="duration" aria-describedby="crewHint" type="number" min="0" max="1440"></label>
+                <p id="crewHint" class="note"></p>
+            </div>
+          </section>
+          <div class="calculateBar">
             <p id="formError" class="form-error" role="alert" hidden></p>
-        </section>
-
-        <section class="outputs" aria-live="polite">
-            <h2 id="resultsHeader">结果</h2>
-            <div class="results-grid">
-                <div class="result-item">
-                    <div id="lblTotalLaps" class="label">总圈数</div>
-                    <div id="totalLaps" class="value">-</div>
+            <button type="button" id="calculateBtn" aria-controls="results">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="2" width="15" height="20" rx="3"/><path d="M8 7h8M8 12h.3m3.6 0h.3m3.6 0h.3M8 17h.3m3.6 0h.3m3.6 0h.3"/></svg>
+                <span id="calculateLabel">计算</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
+            </button>
+          </div>
+          </aside>
+          <div class="outputs" id="results" tabindex="-1">
+            <section class="summary panel" aria-live="polite">
+                <svg class="circuit" viewBox="0 0 320 160" fill="none" aria-hidden="true">
+                    <path id="course" d="M55 122 17 88Q10 81 19 74L88 22Q96 16 104 21L143 47Q153 54 164 49L265 12Q277 7 284 16L305 44Q311 53 301 58L260 78Q251 82 241 76L228 68Q219 63 210 69L182 90Q174 97 179 106L186 119Q191 130 178 132L98 147Q84 149 74 139Z" stroke="#474747" stroke-width="6" stroke-linejoin="round"/>
+                    <use href="#course" stroke="#ff4149" stroke-width="3" stroke-dasharray="92 780" />
+                    <path d="M55 122 17 88Q10 81 19 74L88 22" stroke="#ff4149" stroke-width="6"/>
+                    <circle cx="55" cy="122" r="6" fill="#fff" stroke="#e22" stroke-width="3"/>
+                    <circle cx="88" cy="22" r="4" fill="#fff"/>
+                </svg>
+                <div id="lblStart" class="label"></div>
+                <strong id="startFuel"></strong>
+                <div class="gauge"><div id="fill"></div></div>
+                <div id="capacity" class="note"></div>
+                <div class="metrics">
+                    <div><span id="lblTotalLaps"></span><b id="totalLaps"></b></div>
+                    <div><span id="lblPitStops"></span><b id="pitStops"></b></div>
+                    <div><span id="lblSafeFuel"></span><b id="safeFuel"></b></div>
+                    <div><span id="lblMinFuel"></span><b id="minFuel"></b></div>
                 </div>
-                <div class="result-item">
-                    <div id="lblPitStops" class="label">需要进站加油（次数）</div>
-                    <div id="pitStops" class="value">-</div>
+            </section>
+            <section id="liveResult" class="panel" hidden></section>
+            <section class="strategy panel">
+                <div class="row"><h2 id="lblStintFuelList"></h2>
+                    <div class="tools"><button id="copy" disabled></button><button id="poster" disabled></button></div>
                 </div>
-                <div class="result-item">
-                    <div id="lblMinFuel" class="label">完赛最低需要燃油量</div>
-                    <div id="minFuel" class="value">-</div>
+                <pre id="manual" tabindex="0" hidden></pre>
+                <div id="emptyPlan">
+                    <svg viewBox="0 0 132 56" aria-hidden="true">
+                        <path d="M6 10H126M6 28H126M6 46H126" stroke="#333" stroke-dasharray="3 4"/>
+                        <path d="M5 10H48M52 28H92M96 46H127" stroke="#555" stroke-width="8" stroke-linecap="round"/>
+                        <path d="M50 10V28M94 28V46" stroke="#949494" stroke-dasharray="2 2"/>
+                        <circle cx="50" cy="10" r="4" fill="#ff424b"/><circle cx="94" cy="28" r="4" fill="#ff424b"/>
+                    </svg>
+                    <p id="emptyHint"></p>
                 </div>
-                <div class="result-item">
-                    <div id="lblSafeFuel" class="label">安全燃油（总圈数+2）</div>
-                    <div id="safeFuel" class="value">-</div>
+                <p id="message" role="status"></p>
+                <div id="chart" aria-hidden="true"></div>
+                <ol id="stintFuelList"></ol>
+                <div id="reserve" class="note"></div>
+                <div id="roster"></div>
+            </section>
+            <section id="analysis" class="panel" hidden>
+                <h2 id="compareTitle"></h2>
+                <div id="plans"></div>
+                <div class="row"><h2 id="timelineTitle"></h2><button id="restore"></button></div>
+                <p class="note" id="dragHint"></p>
+                <div id="timeline"></div>
+                <div id="editTools">
+                    <div class="menuWrap pitPicker">
+                        <select id="pitIndex" class="visually-hidden" tabindex="-1" aria-hidden="true"></select>
+                        <button class="menuTrigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="pitMenu"><span></span></button>
+                        <div id="pitMenu" class="menuList" role="listbox" hidden></div>
+                    </div>
+                    <button id="minusPit">−</button>
+                    <input id="pitLap" type="number" inputmode="numeric">
+                    <button id="plusPit">+</button>
+                    <button id="applyPit"></button>
+                    <button id="removePit"></button>
                 </div>
-                <div class="result-item">
-                    <div id="lblLapsPerStint" class="label">每段比赛圈数（每箱）</div>
-                    <div id="lapsPerStint" class="value">-</div>
+                <div class="addStop">
+                    <label for="newLap" id="addLabel"></label>
+                    <input id="newLap" type="number" inputmode="numeric">
+                    <button id="addPit"></button>
                 </div>
-                <div class="result-item">
-                    <div id="lblLastStintLaps" class="label">最后阶段圈数</div>
-                    <div id="lastStintLaps" class="value">-</div>
-                </div>
-                <div class="result-item span-2">
-                    <div id="lblStintFuelList" class="label">每段行程的燃油消耗</div>
-                    <div id="stintFuelList" class="list-value">-</div>
-                </div>
-                <div class="result-item">
-                    <div id="lblLastStintFuel" class="label">最后阶段的燃料量</div>
-                    <div id="lastStintFuel" class="value">-</div>
-                </div>
-            </div>
-            <p id="formulaNote" class="note">说明：总圈数按 ⌊比赛总时长 ÷ 平均单圈时间⌋ 计算。</p>
-        </section>
-        <section class="bop-section" aria-labelledby="bopTitle">
+                <p id="editFeedback" role="status"></p>
+                <section id="driverSchedule" hidden>
+                    <h2 id="driverTitle"></h2>
+                    <div id="driverChart"></div>
+                    <p class="note" id="driverKey"></p>
+                </section>
+            </section>
+          </div>
+        </div>
+        <a id="mobile" href="#results" hidden></a>
+      </div>
+        <section class="bop-section panel" id="bop" hidden aria-labelledby="bopTitle">
             <div class="bop-heading">
                 <div>
                     <h2 id="bopTitle">ACC BOP &#21015;&#34920;</h2>
@@ -208,18 +295,38 @@
                     <tbody id="bopTableBody"></tbody>
                 </table>
             </div>
-            <p class="bop-source">
+            <p id="updated" class="note"></p><p class="bop-source">
                 <span id="bopSourceLabel">&#25968;&#25454;&#26469;&#28304;&#65306;</span>
                 <a href="https://lowfuelmotorsport.com/accbop" target="_blank" rel="noopener noreferrer">Low Fuel Motorsport</a>
             </p>
         </section>
     </main>
-
-    <footer class="footer">&copy; 2025 Hwangzhun. All rights reserved. </footer>
-
+    <dialog id="displayDialog" aria-labelledby="displayBtn"></dialog>
+    <template id="boardTemplate">
+        <div class="raceBoard">
+            <div class="row"><b>RACE / STRATEGY</b><button data-action="exit">✕</button></div>
+            <div class="row"><span data-info="mode"></span><strong data-info="time"></strong></div>
+            <div class="boardGrid"></div>
+            <div class="progressTrack"></div>
+            <p data-info="detail"></p>
+            <div class="boardTools">
+                <button data-action="back"></button><button data-action="advance"></button>
+                <button data-action="timer"></button><button data-action="restart"></button>
+                <button data-action="full"></button><button data-action="popup"></button>
+            </div>
+            <p data-info="notice" role="status"></p>
+        </div>
+    </template>
+    <dialog id="preview" aria-labelledby="poster">
+        <div class="row"><button id="prev">←</button><span id="page"></span><button id="next">→</button><button id="dismiss">✕</button></div>
+        <canvas id="art" width="1080"></canvas>
+        <a id="download" download></a>
+    </dialog>
+    <footer class="wrap">
+        <p>Copyright © <span id="year">2025</span> Hwangzhun. <span id="rights">保留所有权利。</span></p>
+        <span class="version">v2.0</span>
+    </footer>
+    <script src="strategy.js"></script>
     <script src="script.js"></script>
-    
 </body>
 </html>
-
-
