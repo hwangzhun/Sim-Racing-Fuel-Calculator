@@ -4,24 +4,35 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>模拟赛车燃油计算器</title>
-    <link rel="icon" href="icon-thumbnails.png" type="image/png">
-    <link rel="shortcut icon" href="icon-thumbnails.png" type="image/png">
-    <link rel="apple-touch-icon" href="icon-thumbnails-2.png">
-    <meta name="theme-color" content="#d32f2f">
+    <link vite-ignore rel="icon" href="./favicon.ico" sizes="16x16 32x32 48x48">
+    <link vite-ignore rel="icon" href="./icon/generated/favicon-16x16.png" sizes="16x16" type="image/png">
+    <link vite-ignore rel="icon" href="./icon/generated/favicon-32x32.png" sizes="32x32" type="image/png">
+    <link vite-ignore rel="icon" href="./icon/generated/favicon-48x48.png" sizes="48x48" type="image/png">
+    <link vite-ignore rel="icon" href="./icon/generated/favicon.svg" sizes="any" type="image/svg+xml">
+    <link vite-ignore rel="apple-touch-icon" sizes="180x180" href="./icon/generated/apple-touch-icon.png">
+    <link vite-ignore rel="manifest" href="./site.webmanifest">
+    <meta name="theme-color" content="#0c0c0c">
+    <meta name="apple-mobile-web-app-title" content="Sim Fuel">
     <meta property="og:title" content="模拟赛车燃油计算器">
     <meta property="og:description" content="快速计算任意模拟赛车的正确燃油量、进站次数与起始油量。">
     <meta property="og:type" content="website">
-    <meta property="og:image" content="icon-thumbnails-2.png">
-    <meta name="twitter:card" content="summary">
+    <meta property="og:image" content="https://fuel.hwangzhun.com/icon/generated/share.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Sim Racing Fuel Calculator">
+    <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="模拟赛车燃油计算器">
     <meta name="twitter:description" content="快速计算燃油量与进站策略。">
-    <meta name="twitter:image" content="icon-thumbnails-2.png">
+    <meta name="twitter:image" content="https://fuel.hwangzhun.com/icon/generated/share.png">
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
     <header>
         <div class="wrap top">
-            <img src="icon-thumbnails-3.png" alt="Sim Racing Fuel Calculator" class="logo">
+            <picture class="logo">
+                <source vite-ignore media="(max-width: 379px)" srcset="./icon/generated/icon.svg">
+                <img vite-ignore src="./icon/generated/header.svg" alt="Sim Racing Fuel Calculator">
+            </picture>
             <nav>
                 <button id="fuelTab" aria-controls="calculator" aria-pressed="true"></button>
                 <button id="bopTab" aria-controls="bop" aria-pressed="false">ACC BOP</button>
@@ -144,7 +155,7 @@
             <div class="field-group">
                 <label id="lblBufferLaps" for="bufferLaps">&#23433;&#20840;&#20313;&#37327;</label>
                 <div class="field with-unit">
-                    <input id="bufferLaps" type="number" min="0" max="10" step="1" inputmode="numeric">
+                    <input id="bufferLaps" value="2" type="number" min="0" max="10" step="1" inputmode="numeric">
                     <span id="sufBufferLaps" class="suffix">&#22280;</span>
                 </div>
             </div>
@@ -318,9 +329,11 @@
         </div>
     </template>
     <dialog id="preview" aria-labelledby="poster">
-        <div class="row"><button id="prev">←</button><span id="page"></span><button id="next">→</button><button id="dismiss">✕</button></div>
-        <canvas id="art" width="1080"></canvas>
-        <a id="download" download></a>
+        <div class="row">
+            <a id="download" download="fuel-strategy.png"></a>
+            <button id="dismiss">✕</button>
+        </div>
+        <div class="posterScroll" tabindex="0"><canvas id="art" width="1080"></canvas></div>
     </dialog>
     <footer class="wrap">
         <p>Copyright © <span id="year">2025</span> Hwangzhun. <span id="rights">保留所有权利。</span></p>

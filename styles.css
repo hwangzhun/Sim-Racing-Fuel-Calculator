@@ -41,7 +41,8 @@ main.wrap { flex:1; }
 header { border-bottom:1px solid var(--line); background:rgb(16 16 16 / 94%); backdrop-filter:blur(12px); box-shadow:0 12px 24px #0003; }
 .top, .row, .heading, .bop-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
 .top { height:78px; }
-.logo { width:145px; height:62px; object-fit:contain; }
+.logo { width:145px; height:62px; }
+.logo img { display:block; width:100%; height:100%; object-fit:contain; }
 nav { display:flex; height:100%; gap:28px; margin-right:auto; margin-left:5%; }
 nav button { position:relative; color:var(--muted); font-weight:600; padding:0 6px; }
 nav button[aria-pressed=true] { color:white; }
@@ -170,7 +171,6 @@ th { background:#272727; position:sticky; top:0; }
 }
 @media(max-width:400px) {
     :root { --pad:14px; }
-    .logo { width:76px; }
     nav { gap:4px; }
     nav button, select { font-size:11px; padding:2px; }
     #startFuel { font-size:44px; }
@@ -234,9 +234,10 @@ li span:nth-child(5) { grid-column:2/-1; text-align:left; color:#cacaca; font-si
 #plans button:disabled { opacity:.72; }
 dialog { padding:14px; border:1px solid var(--line); border-radius:14px; width:min(94vw,590px); background:#1e1e1e; }
 dialog::backdrop { background:#070707dd; }
-dialog button { background:#343434; border-radius:8px; width:44px; height:38px; }
-#art { display:block; max-width:100%; max-height:min(68vh, calc(100dvh - 188px)); margin:12px auto; }
-#download { display:block; text-align:center; text-decoration:none; padding:12px; }
+#preview button { background:#343434; border-radius:8px; width:44px; height:38px; }
+.posterScroll { overflow:auto; max-height:calc(100dvh - 150px); margin-top:12px; overscroll-behavior:contain; }
+#art { display:block; width:100%; height:auto; }
+#download { flex:1; display:block; text-align:center; text-decoration:none; padding:12px; }
 @media(max-width:1100px) {
     #plans button { font-size:12px; padding:9px; }
     #plans button span:first-child { font-size:13px; }
@@ -299,6 +300,25 @@ dialog button { background:#343434; border-radius:8px; width:44px; height:38px; 
 /* Shared presentation for the overlay and detached monitor */
 #displayDialog { background:#090909; width:100%; max-width:100%; height:100dvh; max-height:100dvh; border:0; border-radius:0; padding:0; scrollbar-width:none; }
 .raceBoard { display:flex; flex-direction:column; justify-content:center; min-height:100dvh; padding:clamp(14px,4vw,60px); gap:clamp(12px,2.6vh,34px); background:radial-gradient(ellipse at 100% 0,#351216,transparent 45%),#0c0c0c; }
+.raceBoard [data-action=exit] { width:44px; height:44px; padding:0; }
+.boardTools { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); }
+.boardTools button { min-height:44px; height:100%; padding:8px 4px; }
+@media(min-width:901px) {
+    body > .raceBoard .boardTools { grid-template-columns:repeat(5,minmax(0,1fr)); }
+}
+@media(max-width:900px) {
+    body > .raceBoard [data-action=full] { grid-column:span 2; }
+    .boardTools { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+@media(max-width:600px) and (orientation:portrait) {
+    .raceBoard { gap:clamp(8px,1.8dvh,18px); }
+    .raceBoard .row { flex-wrap:wrap; gap:4px; }
+    .raceBoard [data-info=time] { font-size:clamp(30px,9vw,48px); margin-left:auto; }
+    .boardGrid { gap:8px; }
+    .boardGrid div { padding:clamp(8px,2.6vw,14px); }
+    .boardGrid strong { font-size:6vw; }
+    .boardTools { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
 .raceBoard .row b { color:var(--red); letter-spacing:.12em; font:italic bold clamp(15px,2vw,30px) Arial; }
 .raceBoard [data-info=time] { font:bold clamp(22px,4vw,66px) monospace; }
 .raceBoard [data-info=mode] { color:#ccc; font-size:clamp(14px,1.9vw,32px); }
@@ -319,7 +339,6 @@ dialog button { background:#343434; border-radius:8px; width:44px; height:38px; 
     #editTools { gap:4px; }
     #editTools > button,#editTools .menuTrigger { padding:5px; font-size:12px; }
     #pitLap { width:60px; font-size:16px; }
-    .boardTools button { flex:auto; }
 }
 @media(max-height:540px) and (orientation:landscape) {
     .raceBoard { padding:10px 18px; gap:8px; }
@@ -371,7 +390,7 @@ header { position:relative; z-index:5; }
 }
 @media(max-width:660px) {
     .top { height:auto; flex-wrap:wrap; gap:0; padding-top:6px; }
-    .logo { width:98px; }
+    .logo { width:112px; }
     nav { order:3; width:100%; height:40px; gap:0; }
     nav button { flex:1; font-size:13px; }
     .preferences { gap:6px; position:relative; }
@@ -382,7 +401,7 @@ header { position:relative; z-index:5; }
     :root:not([data-unit=L]) li span:nth-child(4) { font-size:12px; }
 }
 @media(max-width:379px) {
-    .logo { width:80px; }
+    .logo { width:46px; }
     .menuTrigger svg { display:none; }
 }
 @media(max-width:430px), (min-width:761px) and (max-width:1100px) {

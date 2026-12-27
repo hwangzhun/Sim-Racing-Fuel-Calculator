@@ -8,10 +8,10 @@ Plan starting fuel, pit stops and driver rotations for timed or lap-based races 
 
 ## Quick start
 
-1. The first visit starts with an empty setup. Choose a timed race and enter the duration and average lap time, or select a lap race and enter the lap count.
-2. Enter fuel per lap and tank capacity. Optionally add a safety margin of 0–10 laps. A blank margin means zero. Use the header menu to choose litres, US gallons or imperial gallons.
+1. The safety margin defaults to 2 laps. Choose a timed race and enter the duration and average lap time, or select a lap race and enter the lap count.
+2. Enter fuel per lap and tank capacity. Optionally add a safety margin of 0–10 laps. A blank margin counts as zero until reload. Enter 0 to keep it at zero. Use the header menu to choose litres, US gallons or imperial gallons.
 3. Click **Calculate**. START shows the initial load. Each PIT entry shows the fuel to add before the first lap of that stint. Changing race inputs clears the results until you calculate again.
-4. The browser remembers your setup, including the driver roster. **Reset** clears race inputs and retains language and unit preferences. In-race progress fields are temporary.
+4. The browser remembers your setup, including the driver roster. **Reset** restores defaults (including the 2-lap margin) and retains language and unit preferences. In-race progress fields are temporary.
 
 ## Strategies and pit rules
 
@@ -19,7 +19,7 @@ Plan starting fuel, pit stops and driver rotations for timed or lap-based races 
 - Enter the required stop count when enabling pit rules. A stop occurs after completing the specified lap. Both ends of the pit window are inclusive. Blank endpoints mean lap 1 and the penultimate lap. Extra stops may occur outside the window. Minimum refill applies to each stop, defaults to zero when blank and excludes the starting load. Fuel left in the tank carries over. ◆ marks stops inside the window.
 - In endurance mode enter at least two distinct comma-separated driver names and an average lap time. Drivers rotate at every stop. Leave the stint limit blank or enter zero for unlimited driving time. A positive limit caps consecutive driving minutes. The calculator does not enforce cumulative driver limits or require every driver to take a turn.
 - In the race Gantt chart, drag a white handle, use arrow keys or select a PIT number and apply a lap. Add or remove stops, or restore automatic scheduling. Invalid edits preserve the previous plan. The driver chart shows estimated driving time and rest gaps.
-- Manual edits last until you change inputs, switch plan or session, or reload. Copy the strategy or export a PNG poster to keep it. Posters are 1080 pixels wide and contain up to 12 stints per page. Download each page separately. Copies and posters include driver names.
+- Manual edits last until you change inputs, switch plan or session, or reload. Copy the strategy or export a PNG poster to keep it. Each PNG includes all stints in one image. The default width is 1080 pixels. Very long posters scale down to fit browser canvas limits. Copies and posters include driver names.
 
 ## In-race planning and second screen
 
@@ -71,3 +71,7 @@ Run development and preview servers separately. Deploy the contents of `dist/` t
 ## License
 
 See the [license notice in the Chinese README](README.md#许可).
+
+### Icons and sharing
+
+After editing the SVG sources in `icon/`, run `npm run generate:icons` to refresh `icon/generated/` and `favicon.ico`. The build does this automatically. Include these files and `site.webmanifest` when hosting the source tree directly. The generator maps the outline color `#020d12` to white for dark backgrounds. For another domain, update the absolute `og:image` and `twitter:image` URLs in `index.html`.

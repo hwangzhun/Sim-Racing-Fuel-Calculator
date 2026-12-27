@@ -86,7 +86,7 @@
 		lapsLeftLabel: ['剩余圈数','Laps left'],stopsLabel: ['已进站次数','Stops made'],
 		servedLabel: ['已在窗口内进站','In-window stops'],drivenLabel: ['本段已开（分钟）','Stint elapsed (min)'],
 		liveHint: ['请按圈末状态手动输入，使用最近的平均圈速与油耗。未连接游戏遥测。','Enter values at lap end using recent pace and fuel burn. No telemetry.'],
-		poster: ['策略海报','Poster'], download: ['下载本页 PNG','Download page as PNG'],
+		poster: ['策略海报','Poster'], download: ['下载完整海报 PNG','Download full PNG'],
 		title: ['模拟赛车燃油计算器', 'Sim Racing Fuel Calculator'],
 		fuelTab: ['燃油策略', 'Fuel strategy'],
 		inputsHeader: ['比赛设置', 'Race setup'],
@@ -254,7 +254,7 @@
 	}
 
 	const advanced = [...document.querySelectorAll('.advanced input')];
-	let selection = safeStorageGet('race-plan') || 'safe', currentPlan, drivers = [], page = 0;
+	let selection = safeStorageGet('race-plan') || 'safe', currentPlan, drivers = [];
 	if (!['nonstop','safe','lean'].includes(selection)) selection = 'safe';
 	const planName = id => ({
 		nonstop: live ? tr('当前油量直达','No more stops') : tr('满油不进站', 'Full tank'),
@@ -588,15 +588,14 @@
 		});
 		if (p.stops) pickPit(Math.min(activePit,p.stops-1));
 	}
-	function posterGantt(ctx,p,rows) {
-		const height = 255 / rows.length;
+	function posterGantt(ctx,p,rows,chartHeight) {
+		const height = chartHeight / rows.length;
 		ctx.fillStyle = '#bcbcbc';
 		ctx.font = '24px sans-serif';
 		ctx.fillText('LAP ' + p.offset, 192, 355);
 		ctx.fillText('LAP ' + (p.offset+p.laps), 848, 355, 164);
-		rows.forEach((s,i) => {
-			const index = page*perPage+i;
-			const y = 375+i*height;
+		rows.forEach((s,index) => {
+			const y = 375+index*height;
 			ctx.fillStyle = '#292929';
 			ctx.fillRect(192,y,820,height-4);
 			ctx.fillStyle = index%2 ? '#eee' : '#ff424b';
@@ -710,6 +709,10 @@
 						}
 						const page = popup.document;
 						page.title = 'Race Display';
+						const viewport = page.createElement('meta');
+						viewport.name = 'viewport';
+						viewport.content = 'width=device-width, initial-scale=1';
+						page.head.append(viewport);
 						page.documentElement.lang = document.documentElement.lang;
 						const source = document.querySelector('link[rel=stylesheet]');
 						try {
@@ -750,25 +753,29 @@
 	setupBoard(dialog);
 	dialog.onclose = () => { if (document.fullscreenElement) document.exitFullscreen(); };
 	$('displayBtn').onclick = () => { refreshBoards(); dialog.showModal(); trackEvent('display-action',{ action:'open' }); };
-	const perPage = 12;
 	function paintPoster() {
 		const p = currentPlan;
-		const pages = Math.ceil(p.stints.length / perPage);
-		const rows = p.stints.slice(page * perPage, (page + 1) * perPage);
+		const rows = p.stints;
+		const chartHeight = Math.max(255, rows.length * 24);
+		const summaryY = 375 + chartHeight + 65;
+		const height = summaryY + 175 + rows.length * 86;
+		// Keep long races within mobile canvas limits (16 MP and 16384 px per side).
+		const scale = Math.min(1, 16384 / height, Math.sqrt(16000000 / (1080 * height)));
 		const canvas = $('art');
-		canvas.height = 870 + rows.length * 86;
+		canvas.width = Math.floor(1080 * scale);
+		canvas.height = Math.floor(height * scale);
 		const ctx = canvas.getContext('2d');
+		ctx.scale(canvas.width / 1080, canvas.height / height);
 		const text = (value, x, y, size, color = '#f8f8f8', width = 956) => {
 			ctx.fillStyle = color;
 			ctx.font = 'bold ' + size + 'px sans-serif';
 			ctx.fillText(value, x, y, width);
 		};
 		ctx.fillStyle = '#131313';
-		ctx.fillRect(0, 0, canvas.width, canvas.height);
+		ctx.fillRect(0, 0, 1080, height);
 		ctx.fillStyle = '#ff414b';
 		ctx.fillRect(0, 0, 1080, 12);
 		text('SIM RACING    /    FUEL STRATEGY', 60, 82, 31, '#ff505a');
-		text((page+1)+' / '+pages, 876, 82, 26, '#b5b5b5', 144);
 		text(describe(p), 60, 145, 29, '#c5c5c5');
 		const stats = [[live ? tr('当前油量','Current fuel') : tr('起始油量','Start fuel'),formatFuel(p.stints[0].fuel)], [tr('圈数','Laps'),p.laps],
 			[tr('进站','Stops'),p.stops], [tr('总油量','Total fuel'),formatFuel(p.loaded)]];
@@ -776,12 +783,11 @@
 			const x = [60,370,555,730][i];
 			text(label,x,220,26,'#b5b5b5'); text(value,x,290,54,'#fff',i%3 ? 160 : 280);
 		});
-		posterGantt(ctx,p,rows);
-		text(tr('完赛剩余 ','Finish ') + formatFuel(p.remaining) + '    /    ' + p.name, 60, 695, 26, '#cfcfcf');
-		rows.forEach((s, index) => {
-			const i = page * perPage + index;
-			const y = 775 + index * 86;
-			ctx.fillStyle = index % 2 ? '#1d1d1d' : '#262626'; ctx.fillRect(48,y-50,984,80);
+		posterGantt(ctx,p,rows,chartHeight);
+		text(tr('完赛剩余 ','Finish ') + formatFuel(p.remaining) + '    /    ' + p.name, 60, summaryY, 26, '#cfcfcf');
+		rows.forEach((s, i) => {
+			const y = summaryY + 80 + i * 86;
+			ctx.fillStyle = i % 2 ? '#1d1d1d' : '#262626'; ctx.fillRect(48,y-50,984,80);
 			text(i ? 'PIT '+i : live ? 'NOW' : 'START',65,y,28,s.window ? '#eeeeee' : '#ff656e',140);
 			text(s.count ? tr('圈 ','Lap ') + (p.offset+s.start)+'–'+(p.offset+s.end) : 'PIT NOW',215,y,29,'#fff',245);
 			if (s.driver) {
@@ -790,18 +796,17 @@
 			}
 			text((i ? '+' : '') + formatFuel(s.fuel), 758, y, 33, '#fff', 250);
 		});
-		text(tr('按固定圈速与油耗估算 · 不计进站损失','Fixed pace and consumption · Pit time excluded'),60,canvas.height-42,23,'#b5b5b5');
-		$('page').textContent = (page+1) + ' / ' + pages;
-		$('prev').disabled = page === 0;
-		$('next').disabled = page+1 === pages;
+		text(tr('按固定圈速与油耗估算 · 不计进站损失','Fixed pace and consumption · Pit time excluded'),60,height-42,23,'#b5b5b5');
 		$('download').href = canvas.toDataURL('image/png');
-		$('download').download = 'fuel-strategy-' + (page+1) + '.png';
 	}
-	$('poster').onclick = () => { page = 0; paintPoster(); $('preview').showModal(); trackEvent('poster-preview'); };
+	$('poster').onclick = () => {
+		paintPoster();
+		$('preview').showModal();
+		$('art').parentElement.scrollTop = 0;
+		trackEvent('poster-preview');
+	};
 	$('download').onclick = () => trackEvent('poster-download-click');
 	$('dismiss').onclick = () => $('preview').close();
-	$('prev').onclick = () => { page--; paintPoster(); };
-	$('next').onclick = () => { page++; paintPoster(); };
 	function values() {
 		return Object.fromEntries([...inputs, ...advanced].map(input => [input.id, input.type === 'checkbox' ? input.checked : inputValue(input)]));
 	}
@@ -834,8 +839,6 @@
 		$('served').parentElement.hidden = !$('rulesOn').checked;
 		$('driven').parentElement.hidden = !$('endurance').checked || !$('duration').valueAsNumber;
 		$('dismiss').ariaLabel = tr('关闭','Close');
-		$('prev').ariaLabel = tr('上一页','Previous page');
-		$('next').ariaLabel = tr('下一页','Next page');
 		const timed = $('raceMode').value === 'time';
 		tabs.forEach(tab => {
 			const on = tab.dataset.raceMode === $('raceMode').value;
@@ -1333,6 +1336,7 @@
 	let setup;
 	try { setup = JSON.parse(safeStorageGet(storageKey)); } catch { safeStorageRemove(storageKey); }
 	if (!['time', 'laps'].includes(setup?.raceMode)) setup = {};
+	if (setup.bufferLaps === '') delete setup.bufferLaps;
 	for (const input of inputs) input.value = setup[input.id] ?? input.defaultValue;
 	for (const input of advanced) {
 		if (input.type === 'checkbox') input.checked = setup[input.id] === true;
