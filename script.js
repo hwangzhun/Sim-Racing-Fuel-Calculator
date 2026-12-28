@@ -5,10 +5,12 @@
 	let pending = null;
 	function setupAnalytics() {
 		if (location.origin !== 'https://fuel.hwangzhun.com' || navigator.doNotTrack === '1' || navigator.globalPrivacyControl) return;
+		const websiteId = document.querySelector('meta[name="umami-website-id"]')?.content.trim();
+		if (!websiteId) return;
 		const tag = document.createElement('script');
 		tag.async = true;
 		tag.src = 'https://umami.hwangzhun.com/script.js';
-		tag.dataset.websiteId = '6cc715d8-ea37-43f8-b561-26ead490739e';
+		tag.dataset.websiteId = websiteId;
 		pending = [];
 		tag.onload = () => {
 			analyticsEnabled = true;

@@ -38,7 +38,7 @@ Keep the pit window in absolute race laps. Enter stops already served in the win
 
 ## Analytics and privacy
 
-Only `https://fuel.hwangzhun.com` loads Umami. Do Not Track and Global Privacy Control opt out. Local previews, file URLs and other origins skip analytics. For your own deployment, configure your origin, tracker URL and website ID in `setupAnalytics()` in `script.js`.
+Only `https://fuel.hwangzhun.com` loads Umami. Do Not Track and Global Privacy Control opt out. Local previews, file URLs and other origins skip analytics. Set `UMAMI_WEBSITE_ID` to your Umami website ID in the Pages production build environment. Rebuild and redeploy after each change. An unset or blank value disables analytics. The ID is public in the generated HTML. For a different origin or tracker URL, update `setupAnalytics()` in `script.js`.
 
 Custom events include locale, unit and session. They exclude driver names, raw fuel inputs, search text, clipboard contents and poster images. Reset the local setup on shared devices.
 
