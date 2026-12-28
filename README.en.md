@@ -2,76 +2,55 @@
 
 # Sim Racing Fuel Calculator
 
-[Open the calculator](https://fuel.hwangzhun.com/)
+[Open the calculator](https://fuel.hwangzhun.com/) · For ACC, iRacing, AMS2 and other racing simulators
 
-Plan starting fuel, pit stops and driver rotations for timed or lap-based races in ACC, iRacing, AMS2 and other racing simulators. The calculator runs in the browser and supports English and Simplified Chinese.
+Plan your starting fuel, pit laps and refills. If your pace or fuel consumption changes during the race, use the fuel left in the tank to recalculate the remaining stints.
 
 ## Quick start
 
-1. The safety margin defaults to 2 laps. Choose a timed race and enter the duration and average lap time, or select a lap race and enter the lap count.
-2. Enter fuel per lap and tank capacity. Optionally add a safety margin of 0–10 laps. A blank margin counts as zero until reload. Enter 0 to keep it at zero. Use the header menu to choose litres, US gallons or imperial gallons.
-3. Click **Calculate**. START shows the initial load. Each PIT entry shows the fuel to add before the first lap of that stint. Changing race inputs clears the results until you calculate again.
-4. The browser remembers your setup, including the driver roster. **Reset** restores defaults (including the 2-lap margin) and retains language and unit preferences. In-race progress fields are temporary.
+1. Select **Pre-race**. For a timed race, enter the duration and average lap time. For a lap race, enter the number of laps.
+2. Choose litres, US gallons or imperial gallons in the top right. Enter fuel per lap and tank capacity. Use the average consumption from several consecutive practice laps.
+3. Set the **safety margin** from 0 to 10 laps. It defaults to 2 laps. Enter `0` to keep it off.
+4. Click **Calculate** and select a strategy. Click **Calculate** again after changing inputs.
 
-## Strategies and pit rules
+### Example — Can you finish 32 laps without stopping?
 
-- Compare full-tank non-stop, minimum stops and full margin. A plan is unavailable if it violates fuel, window or driver constraints. Different plans may coincide.
-- Enter the required stop count when enabling pit rules. A stop occurs after completing the specified lap. Both ends of the pit window are inclusive. Blank endpoints mean lap 1 and the penultimate lap. Extra stops may occur outside the window. Minimum refill applies to each stop, defaults to zero when blank and excludes the starting load. Fuel left in the tank carries over. ◆ marks stops inside the window.
-- In endurance mode enter at least two distinct comma-separated driver names and an average lap time. Drivers rotate at every stop. Leave the stint limit blank or enter zero for unlimited driving time. A positive limit caps consecutive driving minutes. The calculator does not enforce cumulative driver limits or require every driver to take a turn.
-- In the race Gantt chart, drag a white handle, use arrow keys or select a PIT number and apply a lap. Add or remove stops, or restore automatic scheduling. Invalid edits preserve the previous plan. The driver chart shows estimated driving time and rest gaps.
-- Manual edits last until you change inputs, switch plan or session, or reload. Copy the strategy or export a PNG poster to keep it. Each PNG includes all stints in one image. The default width is 1080 pixels. Very long posters scale down to fit browser canvas limits. Copies and posters include driver names.
+Assume **2.75 L per lap**, a **90 L tank**, a **2-lap margin** and no mandatory stops or driving time limits.
 
-## In-race planning and second screen
+| Strategy | Starting fuel | Pit plan | Fuel at finish |
+|---|---:|---|---:|
+| Full tank | 90 L | No stops | 2 L |
+| Minimum stops | 88 L | No stops | 0 L |
+| Full margin | 85.25 L | Add 8.25 L after lap 31 | 5.5 L |
 
-Select **In race** and enter the state at lap end before refuelling. Fill in completed laps, current fuel, stops made and time or laps left. Use recent pace and consumption, then click **Calculate**. Blank progress counters count as zero.
+The race takes 88 L, so one tank is enough. Finishing with two laps of fuel in reserve takes 93.5 L in total. That exceeds tank capacity, so **Full margin** adds a stop.
 
-Keep the pit window in absolute race laps. Enter stops already served in the window and elapsed driving minutes if a stint cap applies. NOW represents current fuel. A zero-lap NOW stint means pit immediately. PIT numbers restart for the remaining plan. Driver totals cover only the remaining distance.
+**START** is your starting fuel. **PIT** shows how much to add after accounting for fuel left in the tank. If the PIT 1 stint starts on lap 32, pit at the end of lap 31.
 
-**Race display** supports fullscreen and a detached window. Allow pop-ups and keep the main page open for updates. Start, pause or reset the timer and advance stints manually. A lap race without a lap time has no countdown. The display does not read game telemetry or change race inputs.
+## Adjust stops and driver rotations
 
-## Calculation model
+- **Mandatory stops** — Enter the required stop count, pit window and minimum refill. The window includes both endpoints. For a window of laps 10–20, stopping after lap 10 or 20 counts. ◆ marks stops inside the window.
+- **Endurance mode** — Enter at least two distinct driver names separated by commas and an average lap time. Drivers rotate in order at every stop, cycling back to the first driver. Leave the stint limit blank or enter `0` for unlimited stint time. Check the driver chart for driving and rest periods.
+- **Manual adjustments** — Drag a white handle on the race chart, or select a PIT number, enter the number of laps completed at the stop and click **Apply**. Invalid changes leave the previous plan intact.
+- **Save and share** — Select **Copy strategy** or open **Poster** to download all stints in one PNG. Save manual edits before changing inputs, switching strategies or sessions, or reloading the page. Shared plans include driver names.
 
-- Timed laps equal duration divided by average lap time, rounded up. Exact expiry adds no extra lap. Lap time supports milliseconds.
-- Tank range is the number of whole laps a tank can cover. Minimum fuel is lap count times consumption. The requested margin adds fuel to the final stint without extending the race. A warning or fallback appears if the margin cannot fit.
-- One US gallon equals 3.785411784 L. One imperial gallon equals 4.54609 L. Inputs are stored in litres. Changing display units preserves the original quantity.
-- Estimates assume constant pace and consumption, with no formation lap, pit time loss or game-specific finish rules. Limits are one million laps and 1,000 stops.
+## During the race
 
-## Analytics and privacy
+1. Select **In race** at the end of a lap before refuelling. Enter laps completed, current fuel, stops made and time or laps left.
+2. Update your recent pace and fuel consumption. Keep the pit window in absolute race laps and enter how many stops you have served inside it. If a stint limit applies, enter the minutes already driven in this stint.
+3. Click **Calculate**. **NOW** shows your current fuel. A zero-lap NOW stint means pit immediately. PIT 1 is your next stop.
+4. Open **Race display** in fullscreen or a separate window. Keep the main page open, start the timer manually and click **Pit done · Next** after each stop. The display does not read game telemetry or update race inputs. Lap races need a lap time for the countdown.
 
-Only `https://fuel.hwangzhun.com` loads Umami. Do Not Track and Global Privacy Control opt out. Local previews, file URLs and other origins skip analytics. Set `UMAMI_WEBSITE_ID` to your Umami website ID in the Pages production build environment. Rebuild and redeploy after each change. An unset or blank value disables analytics. The ID is public in the generated HTML. For a different origin or tracker URL, update `setupAnalytics()` in `script.js`.
+## Useful tips
 
-Custom events include locale, unit and session. They exclude driver names, raw fuel inputs, search text, clipboard contents and poster images. Reset the local setup on shared devices.
+- **Estimates** — Timed races round up to the next whole lap unless the duration divides evenly. Estimates assume steady consumption and exclude formation laps, pit time loss and game-specific finish rules.
+- **ACC BOP** — Choose a track and class, then search for a car. The first lookup and manual refreshes require an internet connection to Low Fuel Motorsport.
+- **Saved settings** — The browser remembers your setup and driver roster. In-race progress lasts only for the current page. On shared devices, use **Reset** to clear the setup while keeping language and unit preferences.
 
-| Event | Meaning |
-|---|---|
-| `fuel-calculation` | One success or invalid result per Calculate click, with race mode and an error field identifier when applicable |
-| `race-mode-change`, `session-change`, `rule-toggle`, `fuel-reset` | Race format, session, rule toggles and reset |
-| `strategy-select`, `pit-edit` | Plan selection and pit edits, including restore |
-| `strategy-copy`, `poster-preview`, `poster-download-click` | Copy success or manual fallback, preview and download intent. Saving the file cannot be confirmed |
-| `display-action` | Display, timer, stint and fullscreen controls |
-| `view-change`, `language-change`, `unit-change` | Navigation and preferences |
-| `bop-*` | Load source and status, track, class, search result count and refresh |
+## Local use and deployment
 
-Up to 30 events wait in memory during tracker startup. A failed load discards them without blocking calculations. Opening ACC BOP separately requests Low Fuel Motorsport data. The browser caches it for seven days and supports manual refresh.
-
-## Development and deployment
-
-Open `index.html` directly for offline fuel calculations, or use Node.js and npm.
-
-```bash
-npm ci
-npm test
-npm run dev
-npm run build
-npm run preview
-```
-
-Run development and preview servers separately. Deploy the contents of `dist/` to a static host. The Vite build copies the classic scripts to preserve local file support. The UI lives in `index.html`, `styles.css` and `script.js`. Calculation logic and Node tests live in `strategy.js` and `strategy.test.js`.
+Open `index.html` for offline calculations. Run `npm ci` and `npm run dev` for development, `npm test` for tests and `npm run build` to generate the deployable `dist/` folder.
 
 ## License
 
 See the [license notice in the Chinese README](README.md#许可).
-
-### Icons and sharing
-
-After editing the SVG sources in `icon/`, run `npm run generate:icons` to refresh `icon/generated/` and `favicon.ico`. The build does this automatically. Include these files and `site.webmanifest` when hosting the source tree directly. The generator maps the outline color `#020d12` to white for dark backgrounds. For another domain, update the absolute `og:image` and `twitter:image` URLs in `index.html`.

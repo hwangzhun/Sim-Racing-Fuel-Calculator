@@ -20,6 +20,12 @@
 		};
 		tag.onerror = () => { pending = null; };
 		document.head.append(tag);
+
+		const recorder = document.createElement('script');
+		recorder.defer = true;
+		recorder.src = 'https://umami.hwangzhun.com/recorder.js';
+		recorder.dataset.websiteId = websiteId;
+		document.head.append(recorder);
 	}
 	function sendEvent(name, props) {
 		try {
