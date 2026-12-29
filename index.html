@@ -3,26 +3,22 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>模拟赛车燃油计算器</title>
-    <link vite-ignore rel="icon" href="./favicon.ico" sizes="16x16 32x32 48x48">
-    <link vite-ignore rel="icon" href="./icon/generated/favicon-16x16.png" sizes="16x16" type="image/png">
-    <link vite-ignore rel="icon" href="./icon/generated/favicon-32x32.png" sizes="32x32" type="image/png">
-    <link vite-ignore rel="icon" href="./icon/generated/favicon-48x48.png" sizes="48x48" type="image/png">
-    <link vite-ignore rel="icon" href="./icon/generated/favicon.svg" sizes="any" type="image/svg+xml">
-    <link vite-ignore rel="apple-touch-icon" sizes="180x180" href="./icon/generated/apple-touch-icon.png">
-    <link vite-ignore rel="manifest" href="./site.webmanifest">
+    <!-- page-meta -->
+    <link vite-ignore rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+    <link vite-ignore rel="icon" href="/icon/generated/favicon-16x16.png" sizes="16x16" type="image/png">
+    <link vite-ignore rel="icon" href="/icon/generated/favicon-32x32.png" sizes="32x32" type="image/png">
+    <link vite-ignore rel="icon" href="/icon/generated/favicon-48x48.png" sizes="48x48" type="image/png">
+    <link vite-ignore rel="icon" href="/icon/generated/favicon.svg" sizes="any" type="image/svg+xml">
+    <link vite-ignore rel="apple-touch-icon" sizes="180x180" href="/icon/generated/apple-touch-icon.png">
+    <link vite-ignore rel="manifest" href="/site.webmanifest">
     <meta name="theme-color" content="#0c0c0c">
     <meta name="apple-mobile-web-app-title" content="Sim Fuel">
-    <meta property="og:title" content="模拟赛车燃油计算器">
-    <meta property="og:description" content="快速计算任意模拟赛车的正确燃油量、进站次数与起始油量。">
     <meta property="og:type" content="website">
     <meta property="og:image" content="https://fuel.hwangzhun.com/icon/generated/share.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="Sim Racing Fuel Calculator">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="模拟赛车燃油计算器">
-    <meta name="twitter:description" content="快速计算燃油量与进站策略。">
     <meta name="twitter:image" content="https://fuel.hwangzhun.com/icon/generated/share.png">
     <link rel="stylesheet" href="styles.css">
 </head>
@@ -30,12 +26,13 @@
     <header>
         <div class="wrap top">
             <picture class="logo">
-                <source vite-ignore media="(max-width: 379px)" srcset="./icon/generated/icon.svg">
-                <img vite-ignore src="./icon/generated/header.svg" alt="Sim Racing Fuel Calculator">
+                <source vite-ignore media="(max-width: 379px)" srcset="/icon/generated/icon.svg">
+                <img vite-ignore src="/icon/generated/header.svg" alt="Sim Racing Fuel Calculator">
             </picture>
             <nav>
                 <button id="fuelTab" aria-controls="calculator" aria-pressed="true"></button>
                 <button id="bopTab" aria-controls="bop" aria-pressed="false">ACC BOP</button>
+                <a id="aboutTab" href="/about/">关于</a>
             </nav>
             <div class="preferences">
                 <div class="menuWrap">
@@ -337,9 +334,10 @@
     </dialog>
     <footer class="wrap">
         <p>Copyright © <span id="year">2025</span> Hwangzhun. <span id="rights">保留所有权利。</span></p>
-        <span class="version">v2.0</span>
+        <span class="version">v2.1</span>
     </footer>
-    <script src="strategy.js"></script>
-    <script src="script.js"></script>
+    <script src="/labels.js"></script>
+    <script src="/strategy.js"></script>
+    <script src="/script.js"></script>
 </body>
 </html>

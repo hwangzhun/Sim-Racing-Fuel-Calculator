@@ -1,6 +1,6 @@
 {
   "name": "sim-racing-fuel--calculator",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "模拟赛车燃油与进站策略计算器，支持赛前规划、赛中重算、耐力赛车手轮换及 ACC BOP 查询。",
   "scripts": {
     "dev": "vite",

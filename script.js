@@ -3,8 +3,26 @@
 
 	// Only the production origin may load analytics. Keep early events in memory.
 	let pending = null;
+	let ga4Enabled = false;
+	function setupGA4() {
+		const id = document.querySelector('meta[name="ga4-measurement-id"]')?.content;
+		if (!id) return;
+		window.dataLayer = window.dataLayer || [];
+		window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+		window.gtag('js', new Date());
+		// The Google tag sends the initial page_view automatically.
+		window.gtag('config', id);
+		const tag = document.createElement('script');
+		tag.async = true;
+		tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(id);
+		tag.onerror = () => { ga4Enabled = false; };
+		document.head.append(tag);
+		ga4Enabled = true;
+	}
+
 	function setupAnalytics() {
 		if (location.origin !== 'https://fuel.hwangzhun.com' || navigator.doNotTrack === '1' || navigator.globalPrivacyControl) return;
+		try { setupGA4(); } catch { /* Keep Umami independent of Google tag availability. */ }
 		const websiteId = document.querySelector('meta[name="umami-website-id"]')?.content.trim();
 		if (!websiteId) return;
 		const tag = document.createElement('script');
@@ -34,12 +52,21 @@
 	}
 	function trackEvent(name, data = {}) {
 		const props = { locale:currentLocale, unit, session:live ? 'live' : 'setup', ...data };
+		if (ga4Enabled) {
+			const params = {};
+			for (const [key, value] of Object.entries(props)) {
+				// Avoid collisions with acquisition and session dimensions.
+				const field = key === 'source' || key === 'session' ? 'fuel_' + key : key;
+				params[field] = typeof value === 'boolean' ? Number(value) : value;
+			}
+			try { window.gtag('event', name.replaceAll('-', '_'), params); }
+			catch { ga4Enabled = false; }
+		}
 		if (pending) {
 			if (pending.length < 30) pending.push([name, props]);
 		} else if (analyticsEnabled) sendEvent(name, props);
 	}
 	let analyticsEnabled = false;
-
 	function safeStorageGet(key) {
 		try {
 			return window.localStorage ? window.localStorage.getItem(key) : null;
@@ -66,54 +93,21 @@
 	}
 
 
-	function detectLocale() {
-		const saved = safeStorageGet('locale');
-		if (saved === 'zh' || saved === 'en') return saved;
-		const nav = (navigator.language || navigator.userLanguage || '').toLowerCase();
-		return nav.startsWith('zh') ? 'zh' : 'en';
-	}
-
 	const $ = id => document.getElementById(id);
 	const tr = (zh, en) => currentLocale === 'zh' ? zh : en;
-	const labels = {
-		rights: ['保留所有权利。', 'All rights reserved.'],
-		rulesLabel: ['强制进站规则','Pit rules'], enduranceLabel: ['耐力赛模式','Endurance'],
-		requiredLabel: ['至少进站次数','Required stops'],
-		openLabel: ['窗口开始圈','First pit lap'], closeLabel: ['窗口结束圈','Last pit lap'],
-		pitHint: ['完成指定圈后进站，两端都算。额外进站可在窗口外，每站均须满足最低加油量。','Pit after the specified laps, inclusive. Extra stops may fall outside the window. Minimum refill applies at every stop.'],
-		crewLabel: ['车手名单（逗号分隔）','Drivers (comma separated)'],
-		durationLabel: ['单次驾驶上限（分钟）','Max stint (minutes)'],
-		crewHint: ['留空或填 0 表示不限单次驾驶时长。每站按顺序换人，驾驶时间不计进站损失。','Leave blank or enter 0 for unlimited stint duration. Rotate at every stop. Pit time is excluded.'],
-		compareTitle: ['策略方案对比','Compare strategies'], timelineTitle: ['比赛甘特图','Race Gantt chart'],
-		driverTitle: ['车手甘特图','Driver schedule'], driverKey: ['色块为驾驶，空白为休息。用时按圈速估算。','Bars show driving, gaps show rest. Times use average pace.'],
-		addLabel: ['完成圈数','After lap'], addPit: ['新增进站','Add stop'], removePit: ['删除','Remove'],
-		restore: ['恢复自动','Restore auto'], applyPit: ['应用','Apply'],
-		before: ['赛前策略','Pre-race'], during: ['赛中重算','In race'], displayBtn: ['比赛副屏','Race display'],
-		doneLabel: ['已完成圈数','Laps done'],
-		minutesLabel: ['剩余分钟','Minutes left'],secondsLabel: ['剩余秒数','Seconds left'],
-		lapsLeftLabel: ['剩余圈数','Laps left'],stopsLabel: ['已进站次数','Stops made'],
-		servedLabel: ['已在窗口内进站','In-window stops'],drivenLabel: ['本段已开（分钟）','Stint elapsed (min)'],
-		liveHint: ['请按圈末状态手动输入，使用最近的平均圈速与油耗。未连接游戏遥测。','Enter values at lap end using recent pace and fuel burn. No telemetry.'],
-		poster: ['策略海报','Poster'], download: ['下载完整海报 PNG','Download full PNG'],
-		title: ['模拟赛车燃油计算器', 'Sim Racing Fuel Calculator'],
-		fuelTab: ['燃油策略', 'Fuel strategy'],
-		inputsHeader: ['比赛设置', 'Race setup'],
-		lblRaceMode: ['比赛类型', 'Race type'],
-		lblRaceLaps: ['比赛圈数', 'Race laps'],
-		lblRaceTime: ['比赛时间', 'Race duration'],
-		lblLapTime: ['平均单圈时间', 'Average lap time'],
-		lblFuelPerLap: ['每圈油耗', 'Fuel per lap'],
-		lblTankCapacity: ['油箱容量', 'Tank capacity'],
-		lblBufferLaps: ['安全余量', 'Safety margin'],
-		sufHours: ['小时', 'h'], sufMinutes: ['分钟', 'min'],
-		sufLapMin: ['分', 'min'], sufLapSec: ['秒', 's'],
-		sufRaceLaps: ['圈', 'laps'], sufBufferLaps: ['圈', 'laps'],
-		resetBtn: ['重置', 'Reset'], copy: ['复制策略', 'Copy strategy'],
-		lblStart: ['建议起始油量', 'Start fuel'],
-		lblTotalLaps: ['比赛圈数', 'Race laps'], lblPitStops: ['加油进站', 'Fuel stops'],
-		lblSafeFuel: ['含余量总油量', 'With margin'], lblMinFuel: ['完赛最低油量', 'Minimum fuel'],
-		lblStintFuelList: ['分段策略', 'Stint strategy']
-	};
+	if (document.querySelector('.guide')) {
+		currentLocale = document.documentElement.lang === 'en' ? 'en' : 'zh';
+		const language = $('langSelect');
+		language.value = currentLocale;
+		const refresh = setupMenu('langSelect', ['语言', 'Language']);
+		refresh();
+		language.onchange = () => {
+			location.href = language.value === 'en' ? '/en/about/' : '/about/';
+		};
+		setupAnalytics();
+		return;
+	}
+
 	const tabs = [...document.querySelectorAll('[data-race-mode]')];
 	const inputs = [...document.querySelectorAll('.inputs input:not(#liveFields input)')];
 	const storageKey = 'race-setup-v1';
@@ -248,15 +242,15 @@
 		$('langSelect').value = locale;
 		for (const [id, pair] of Object.entries(labels)) $(id).textContent = tr(...pair);
 		updateUnits();
-		document.title = $('title').textContent;
+		$('aboutTab').href = tr('/about/', '/en/about/');
 		tabs[0].textContent = tr('计时赛', 'Timed race');
 		tabs[1].textContent = tr('圈数赛', 'Lap race');
 		$('less').ariaLabel = tr('减少安全余量', 'Decrease margin');
 		$('more').ariaLabel = tr('增加安全余量', 'Increase margin');
 		$('manual').ariaLabel = tr('手动复制策略', 'Copy strategy manually');
 		applyBopTranslations(locale);
-		if ($('bopStatus').classList.contains('error')) $('bopStatus').textContent = getBopText().error;
-		else if ($('bopRefresh').disabled) $('bopStatus').textContent = getBopText().loading;
+		if ($('bopStatus').classList.contains('error')) $('bopStatus').textContent = getBopText(currentLocale).error;
+		else if ($('bopRefresh').disabled) $('bopStatus').textContent = getBopText(currentLocale).loading;
 		showTime();
 		update();
 	}
@@ -1018,38 +1012,6 @@
 	let activeBopClass = 'GT3';
 	let activeBopTrack = '';
 
-	function getBopText(locale = currentLocale) {
-		return locale === 'zh' ? {
-			title: 'ACC BOP \u5217\u8868',
-			intro: 'Low Fuel Motorsport \u5f53\u524d\u914d\u91cd\u6570\u636e',
-			refresh: '\u5237\u65b0\u6570\u636e',
-			search: '\u641c\u7d22\u5f53\u524d\u8d5b\u9053\u8f66\u8f86',
-			selectTrack: '\u9009\u62e9\u8d5b\u9053',
-			meta: (version, date) => `BOP \u7248\u672c ${version} \u00b7 \u751f\u6548\u65f6\u95f4 ${date}`,
-			selectPrompt: '\u8bf7\u5148\u9009\u62e9\u8d5b\u9053\uff0c\u518d\u67e5\u770b\u5bf9\u5e94\u8f66\u8f86 BOP\u3002',
-			loading: '\u6b63\u5728\u52a0\u8f7d BOP \u6570\u636e\u2026',
-			error: 'BOP \u6570\u636e\u52a0\u8f7d\u5931\u8d25\uff0c\u8bf7\u7a0d\u540e\u91cd\u8bd5\u3002',
-			empty: '\u6ca1\u6709\u627e\u5230\u5339\u914d\u7684 BOP \u6570\u636e\u3002',
-			rows: (count) => `\u5171 ${count} \u6761\u6570\u636e`,
-			headers: ['\u8f66\u8f86', '\u5e74\u4efd', '\u9650\u6d41\u5668', '\u914d\u91cd', '\u53d8\u5316', '\u7248\u672c'],
-			source: '\u6570\u636e\u6765\u6e90\uff1a'
-		} : {
-			title: 'ACC BOP List',
-			intro: 'Current Low Fuel Motorsport ballast data',
-			refresh: 'Refresh data',
-			search: 'Search cars on this track',
-			selectTrack: 'Select track',
-			meta: (version, date) => `BOP version ${version} \u00b7 Active since ${date}`,
-			selectPrompt: 'Select a track to view its vehicle BOP.',
-			loading: 'Loading BOP data\u2026',
-			error: 'Unable to load BOP data. Please try again later.',
-			empty: 'No matching BOP data found.',
-			rows: (count) => `${count} entries`,
-			headers: ['Car', 'Year', 'Restrictor', 'Ballast', 'Change', 'Version'],
-			source: 'Data source: '
-		};
-	}
-
 	function applyBopTranslations(locale) {
 		const t = getBopText(locale);
 		$('bopTitle').textContent = t.title;
@@ -1110,7 +1072,7 @@
 			fragment.appendChild(button);
 		}
 		container.appendChild(fragment);
-		trigger.textContent = activeBopTrack || getBopText().selectTrack;
+		trigger.textContent = activeBopTrack || getBopText(currentLocale).selectTrack;
 	}
 
 
@@ -1120,12 +1082,12 @@
 		const cars = track && track.bop && Array.isArray(track.bop[activeBopClass])
 			? track.bop[activeBopClass]
 			: [];
-		const headers = getBopText().headers;
+		const headers = getBopText(currentLocale).headers;
 		const rows = cars
 			.filter((car) => !query || String(car.car_name || '').toLowerCase().includes(query))
 			.map((car) => ({ track, car }));
 		$('bopTrackMeta').textContent = track
-			? getBopText().meta(track.bop_version || '\u2014', track.active_since || '\u2014')
+			? getBopText(currentLocale).meta(track.bop_version || '\u2014', track.active_since || '\u2014')
 			: '';
 
 		const body = $('bopTableBody');
@@ -1156,14 +1118,14 @@
 		}
 		body.appendChild(fragment);
 		$('bopTableWrap').hidden = rows.length === 0;
-		$('bopStatus').textContent = rows.length ? getBopText().rows(rows.length) : getBopText().empty;
+		$('bopStatus').textContent = rows.length ? getBopText(currentLocale).rows(rows.length) : getBopText(currentLocale).empty;
 		$('bopStatus').classList.remove('error');
 	}
 
 	async function loadBopData(force = false) {
 		const refresh = $('bopRefresh');
 		refresh.disabled = true;
-		$('bopStatus').textContent = getBopText().loading;
+		$('bopStatus').textContent = getBopText(currentLocale).loading;
 		$('bopStatus').classList.remove('error');
 		if (!force) {
 			try {
@@ -1178,7 +1140,7 @@
 					renderBopTrackTabs();
 					$('bopTableWrap').hidden = true;
 					$('bopSearch').disabled = true;
-					$('bopStatus').textContent = getBopText().selectPrompt;
+					$('bopStatus').textContent = getBopText(currentLocale).selectPrompt;
 					trackEvent('bop-load', { source: 'cache', status: 'success' });
 					refresh.disabled = false;
 					return;
@@ -1209,13 +1171,13 @@
 			} else {
 				$('bopTableWrap').hidden = true;
 				$('bopSearch').disabled = true;
-				$('bopStatus').textContent = getBopText().selectPrompt;
+				$('bopStatus').textContent = getBopText(currentLocale).selectPrompt;
 			}
 		} catch (error) {
 			trackEvent('bop-load', { source: 'network', status: 'error', refresh: force });
 			console.error('[BOP] Failed to load data', error);
 			$('bopTableWrap').hidden = true;
-			$('bopStatus').textContent = getBopText().error;
+			$('bopStatus').textContent = getBopText(currentLocale).error;
 			$('bopStatus').classList.add('error');
 		} finally {
 			refresh.disabled = false;
@@ -1325,13 +1287,22 @@
 		}
 	};
 	$('langSelect').onchange = e => {
-		safeStorageSet('locale', e.target.value);
 		translate(e.target.value);
+		const path = tr('/', '/en/');
+		history.replaceState(null, '', path + location.search + location.hash);
+		const meta = JSON.parse($('pageMeta').textContent)[currentLocale];
+		document.title = meta.title;
+		document.querySelector('[rel="canonical"]').href = meta.url;
+		for (const [key, value] of Object.entries(meta.tags)) {
+			document.querySelector('meta[name="' + key + '"],meta[property="' + key + '"]').content = value;
+		}
+		$('schema').textContent = JSON.stringify(meta.schema);
 		trackEvent('language-change', { to: currentLocale });
 	};
 	for (const id of ['fuelTab', 'bopTab']) $(id).onclick = () => {
 		const bop = id === 'bopTab';
 		if ($('calculator').hidden !== bop) trackEvent('view-change',{ view:bop ? 'bop' : 'calculator' });
+		if (!bop && location.hash === '#bop') history.replaceState(null, '', location.pathname + location.search);
 		$('calculator').hidden = bop;
 		$('bop').hidden = !bop;
 		$('fuelTab').setAttribute('aria-pressed', !bop);
@@ -1353,7 +1324,8 @@
 	for (const input of volumeInputs) quantities.set(input,input.value);
 	displayInputs();
 	setupBopTable();
-	translate(detectLocale());
+	translate(document.documentElement.lang === 'en' ? 'en' : 'zh');
+	if (location.hash === '#bop') $('bopTab').click();
 	for (const id of ['rulesOn','endurance']) $(id).onchange = () => trackEvent('rule-toggle',{ rule:id, enabled:$(id).checked });
 	setupAnalytics();
 })();
