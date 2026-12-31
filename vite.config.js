@@ -22,6 +22,12 @@ export default defineConfig({
 			} else if (ga4) {
 				console.warn('Invalid GA4_MEASUREMENT_ID. Expected G- followed by letters or digits. GA4 disabled.');
 			}
+			const gtm = process.env.GTM_CONTAINER_ID?.trim();
+			if (gtm && /^GTM-[A-Z0-9]+$/.test(gtm)) {
+				tags.push({ tag: 'meta', attrs: { name: 'gtm-container-id', content: gtm } });
+			} else if (gtm) {
+				console.warn('Invalid GTM_CONTAINER_ID. Expected GTM- followed by letters or digits. GTM disabled.');
+			}
 			return tags;
 		},
 	}, {

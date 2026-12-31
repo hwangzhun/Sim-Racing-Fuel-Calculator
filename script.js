@@ -3,26 +3,37 @@
 
 	// Only the production origin may load analytics. Keep early events in memory.
 	let pending = null;
-	let ga4Enabled = false;
-	function setupGA4() {
+	let googleMode = null;
+	function setupGoogle() {
 		const id = document.querySelector('meta[name="ga4-measurement-id"]')?.content;
-		if (!id) return;
+		const container = document.querySelector('meta[name="gtm-container-id"]')?.content;
+		if (!id && !container) return;
 		window.dataLayer = window.dataLayer || [];
+		const tag = document.createElement('script');
+		tag.async = true;
+		tag.onerror = () => { googleMode = null; };
+		// A configured container owns all Google tags, including page views.
+		// Never start a second sender, even if loading the container fails.
+		if (container) {
+			if (id) window.dataLayer.push({ ga4_measurement_id: id });
+			window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+			tag.src = 'https://www.googletagmanager.com/gtm.js?id=' + encodeURIComponent(container);
+			document.head.append(tag);
+			googleMode = 'gtm';
+			return;
+		}
 		window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
 		window.gtag('js', new Date());
 		// The Google tag sends the initial page_view automatically.
 		window.gtag('config', id);
-		const tag = document.createElement('script');
-		tag.async = true;
 		tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(id);
-		tag.onerror = () => { ga4Enabled = false; };
 		document.head.append(tag);
-		ga4Enabled = true;
+		googleMode = 'ga4';
 	}
 
 	function setupAnalytics() {
 		if (location.origin !== 'https://fuel.hwangzhun.com' || navigator.doNotTrack === '1' || navigator.globalPrivacyControl) return;
-		try { setupGA4(); } catch { /* Keep Umami independent of Google tag availability. */ }
+		try { setupGoogle(); } catch { /* Keep Umami independent of Google tag availability. */ }
 		const websiteId = document.querySelector('meta[name="umami-website-id"]')?.content.trim();
 		if (!websiteId) return;
 		const tag = document.createElement('script');
@@ -52,15 +63,21 @@
 	}
 	function trackEvent(name, data = {}) {
 		const props = { locale:currentLocale, unit, session:live ? 'live' : 'setup', ...data };
-		if (ga4Enabled) {
+		if (googleMode) {
 			const params = {};
 			for (const [key, value] of Object.entries(props)) {
 				// Avoid collisions with acquisition and session dimensions.
 				const field = key === 'source' || key === 'session' ? 'fuel_' + key : key;
 				params[field] = typeof value === 'boolean' ? Number(value) : value;
 			}
-			try { window.gtag('event', name.replaceAll('-', '_'), params); }
-			catch { ga4Enabled = false; }
+			const event = name.replaceAll('-', '_');
+			try {
+				if (googleMode === 'gtm') {
+					window.dataLayer.push({ event, fuel_params: params, _clear: true });
+				} else {
+					window.gtag('event', event, params);
+				}
+			} catch { googleMode = null; }
 		}
 		if (pending) {
 			if (pending.length < 30) pending.push([name, props]);
