@@ -6,6 +6,8 @@
 
 Plan your starting fuel, pit laps and refills. If your pace or fuel consumption changes during the race, use the fuel left in the tank to recalculate the remaining stints.
 
+Hosting an ACC race? Use [ACC Pitwall](https://acc-pit-wall.hwangzhun.com/en/) to schedule sessions, manage entries and deploy a dedicated server.
+
 ## Quick start
 
 1. Select **Pre-race**. For a timed race, enter the duration and average lap time. For a lap race, enter the number of laps.

@@ -259,6 +259,7 @@
 		$('langSelect').value = locale;
 		for (const [id, pair] of Object.entries(labels)) $(id).textContent = tr(...pair);
 		updateUnits();
+		$('pitwall').pathname = tr('/', '/en/');
 		$('aboutTab').href = tr('/about/', '/en/about/');
 		tabs[0].textContent = tr('计时赛', 'Timed race');
 		tabs[1].textContent = tr('圈数赛', 'Lap race');

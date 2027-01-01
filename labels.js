@@ -1,5 +1,8 @@
 const labels = {
 	aboutTab: ['关于', 'About'],
+	pitwallLabel: ['ACC 专服管理', 'ACC server management'],
+	pitwallIntro: ['想和朋友办一场 ACC 比赛？用 ACC Pitwall 设置赛程和天气、管理报名名单，再把配置部署到专用服务器。', 'Hosting an ACC race with friends? Set the schedule and weather, manage entries and deploy your settings to a dedicated server.'],
+	pitwall: ['了解 ACC Pitwall ↗', 'Explore ACC Pitwall ↗'],
 	rights: ['保留所有权利。', 'All rights reserved.'],
 	rulesLabel: ['强制进站规则','Pit rules'], enduranceLabel: ['耐力赛模式','Endurance'],
 	requiredLabel: ['至少进站次数','Required stops'],

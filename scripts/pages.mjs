@@ -43,6 +43,7 @@ export function render(html, path) {
 	<script id="schema" type="application/ld+json">${JSON.stringify(schema)}</script>
 	${guide ? '' : `<script id="pageMeta" type="application/json">${JSON.stringify(meta)}</script>`}`;
 	html = html.replace('<!-- page-meta -->',head).replace('lang="zh-CN"',en ? 'lang="en"' : 'lang="zh-CN"');
+	html = html.replace('https://acc-pit-wall.hwangzhun.com/', 'https://acc-pit-wall.hwangzhun.com' + home);
 	if (guide) {
 		html = html.replace(/<nav>[\s\S]*?<\/nav>/, `<nav>
 			<a href="${home}">${en ? 'Fuel strategy' : '燃油策略'}</a>
@@ -52,7 +53,7 @@ export function render(html, path) {
 		.replace(/<div class="menuWrap">\s*<select id="unitSelect"[\s\S]*?<\/div>\s*<\/div>/, '')
 		.replace('<div class="preferences">', `<div class="preferences">
 			<noscript><a href="${en ? '/about/' : '/en/about/'}">${en ? '中文' : 'English'}</a></noscript>`)
-		.replace(/<main[\s\S]*?<footer/, about(en,home) + '\n    <footer')
+		.replace(/<main[\s\S]*?<aside class="companion/, about(en,home) + '\n    <aside class="companion')
 		.replace(/<script src="\/(labels|strategy).js"><\/script>/g,'');
 	}
 	const text = {
